@@ -1,0 +1,23 @@
+name: Temporary Xbox downloads
+on:
+  push:
+    branches: [temporary-download-0221]
+    paths: ['temporary-download/verified-assets.json']
+permissions:
+  contents: write
+concurrency:
+  group: temporary-wwhd-0221-download
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.repository == 'weskestis/Wind-Waker-Recomp-UWP'
+    runs-on: ubuntu-latest
+    timeout-minutes: 95
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify, publish for one hour and remove
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 temporary-download/publish.py
