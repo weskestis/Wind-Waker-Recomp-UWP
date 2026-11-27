@@ -1,0 +1,23 @@
+name: Withdraw the temporary Xbox release
+on:
+  push:
+    branches: [temporary-download-0221]
+    paths: ['temporary-download/withdraw.json']
+permissions:
+  contents: write
+jobs:
+  withdraw:
+    runs-on: ubuntu-latest
+    if: github.repository == 'weskestis/Wind-Waker-Recomp-UWP'
+    steps:
+      - name: Remove the two downloads after their public window
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: weskestis/Wind-Waker-Recomp-UWP
+          TAG: wwhd-0.2.2.1-temporary
+        shell: bash
+        run: |
+          set -euo pipefail
+          published=$(gh api "repos/$REPO/releases/tags/$TAG" --jq .published_at)
+          test "$(date -u +%s)" -ge "$(( $(date -ud "$published" +%s) + 3600 ))"
+          gh release delete "$TAG" --repo "$REPO" --cleanup-tag --yes
